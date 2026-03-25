@@ -1,0 +1,334 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{xcolor}
+\graphicspath{{images/}}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{backcolour}{rgb}{0.98,0.98,0.95}
+
+\lstset{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{codegray},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!40!black},
+    stringstyle=\color{orange}
+}
+
+
+
+
+
+\usepackage{PRIMEarxiv}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{lipsum}
+\usepackage{fancyhdr}       % header
+\usepackage{graphicx}       % graphics
+\graphicspath{{media/}}     % organize your images and other figures under media/ folder
+\usepackage{amsmath} 
+\usepackage{float} 
+\usepackage[numbers,sort&compress]{natbib}
+% \usepackage[authoryear,round]{natbib}
+\usepackage{enumitem}
+
+%Header
+\pagestyle{fancy}
+\thispagestyle{empty}
+\rhead{ \textit{ }} 
+
+% Update your Headers here
+% \fancyhead[LO]{Running Title for Header}
+% \fancyhead[RE]{Firstauthor and Secondauthor} % Firstauthor et al. if more than 2 - must use \documentclass[twoside]{article}
+
+
+
+  
+%% Title
+\title{Construction safety robotic inspection}
+
+\author{
+  % Yufei Ai \\
+  % Department of Civil \& Environmental Engineering \\
+  % University of Houston \\
+  % % City\\
+  % \texttt{yufeiai91@gmail.com} \\
+  % %% examples of more authors
+  %  \And
+  % Yao Yu, Ph.D. \\
+  % Meta Inc. \\
+  % % University of Houston \\
+  % % City\\
+  % \texttt{yuyao08@gmail.com} \\  
+  %  \And
+  % Wenjing Pu, Ph.D. \\
+  % Boston Consulting Group\\
+  % % University of Houston \\
+  % % City\\
+  % \texttt{Pu.Wenjing@bcg.com} \\  
+  %  \And
+  % Lu Gao, Ph.D. \\
+  % Department of Civil \& Environmental Engineering \\
+  % University of Houston \\
+  % City\\
+  % \texttt{lgao5@central.uh.edu} \\
+  %  \And
+  % Yihao Ren \\
+  % Department of Transportation, Logistics and Finance \\
+  % North Dakota State University \\
+  % % City\\
+  % \texttt{yihao.ren@ndsu.edu} \\  
+  %% \AND
+  %% Coauthor \\
+  %% Affiliation \\
+  %% Address \\
+  %% \texttt{email} \\
+  %% \And
+  %% Coauthor \\
+  %% Affiliation \\
+  %% Address \\
+  %% \texttt{email} \\
+  %% \And
+  %% Coauthor \\
+  %% Affiliation \\
+  %% Address \\
+  %% \texttt{email} \\
+}
+
+
+\begin{document}
+\maketitle
+\section{Introduction}
+\section{Literature Review}
+
+% Methodology section for construction safety paper
+% Ensure methodology_image.png is in the same directory when compiling, or adjust the path below.
+% Replace ref1, ref2, ref3, sam3 with your actual bibliography keys.
+
+\section{Methodology}
+\label{sec:methodology}
+
+We propose a dual-stream fusion framework for automated construction-site safety analysis that combines semantic understanding with metric spatial reasoning. Given a construction-site image as input, the system launches two parallel processing streams: a semantic-spatial perception pipeline and a metric depth reconstruction pipeline. The outputs of both streams are fused to construct a unified object-centric scene representation, which subsequently enables downstream safety analytics including proximity-risk assessment, hazard-zone intrusion detection, human--machine interaction risk evaluation, and edge/opening approach analysis. Figure~\ref{fig:workflow} illustrates the overall architecture.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/methodology_image.png}
+    \caption{Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two parallel streams: (left) semantic-spatial perception via VLM and SAM3, and (right) metric depth reconstruction via monocular depth estimation and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene graph, which supports downstream safety analytics.}
+    \label{fig:workflow}
+\end{figure}
+
+As shown in Figure~\ref{fig:workflow}, the left stream addresses traditional computer vision limitations in context-specific hazard identification by first using a VLM to generate coarse object proposals and semantic labels for workers, equipment, floor openings, and guardrails, which are then refined by SAM3 into precise pixel-accurate segmentation masks. The right stream processes the same image through a monocular depth model to obtain a relative depth map, which is calibrated to metric scale using known reference dimensions and camera intrinsics. The central fusion module back-projects the segmentation masks into 3D space using the metric depth map, producing a unified scene graph that encodes safety-relevant entities and their spatial relationships. This representation directly supports the four downstream analytics depicted at the bottom of the figure: proximity-risk scoring with dynamic buffer zones, hazard-zone intrusion detection via 3D geofenced volumes, human--machine interaction risk evaluation through spatiotemporal trajectory analysis, and edge/opening approach analysis with orientation-aware distance metrics.
+
+\subsection{Semantic-Spatial Perception Pipeline}
+\label{subsec:semantic-stream}
+
+The first processing stream addresses the challenge of identifying and delineating safety-critical entities within the scene. Traditional computer vision approaches often struggle with context-specific hazard identification in construction environments, where domain knowledge and semantic reasoning are essential~\cite{ref1}. To overcome these limitations, we employ a two-stage pipeline comprising a Vision-Language Model (VLM) and Segment Anything Model v3 (SAM3).
+
+\textbf{Stage 1: VLM-based Object Identification.} The input image is first processed by a Vision-Language Model, which leverages its pretrained knowledge to identify salient site objects and provide coarse spatial regions (e.g., bounding boxes or approximate masks) for each. The VLM outputs semantic labels and object proposals for construction-specific entities such as workers, equipment, tools, floor openings, guardrails, scaffolding, and other safety-relevant objects, even under cluttered and partially occluded conditions. This stage addresses the need for context-aware, domain-specific understanding that purely geometric or low-level vision methods cannot readily achieve.
+
+
+
+\textbf{Stage 2: Fine-Grained Segmentation with SAM3.} The coarse object proposals and semantic labels produced by the VLM serve as prompts for SAM3~\cite{sam3}, which performs fine-grained instance segmentation. SAM3 refines the approximate regions into precise, pixel-accurate object boundaries, producing segmentation masks for each detected entity. This two-stage design combines the VLM's semantic and contextual understanding with SAM3's strong segmentation capabilities, yielding precise boundaries for workers, equipment, tools, floor openings, guardrails, and other safety-relevant entities without requiring extensive task-specific training.
+
+\subsection{Metric Depth Reconstruction Pipeline}
+\label{subsec:depth-stream}
+
+The second processing stream addresses the recovery of metric scene geometry from a single RGB image. While the semantic stream provides \emph{what} objects are present and \emph{where} they are located in image space, many safety analytics require absolute distances and metric scale. We therefore process the same input image through a monocular depth estimation model to recover per-pixel scene depth~\cite{ref2}.
+
+The raw depth output $Z_{\mathrm{rel}}(u,v)$ provides relative depth ordering and approximate distance cues but lacks metric scale. Under the pinhole camera model, a 3D point $\mathbf{P} = (X, Y, Z)^\top$ in camera coordinates projects to image coordinates $(u, v)$ via
+\begin{equation}
+    \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} \equiv \mathbf{K} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix},
+\end{equation}
+where $f_x$, $f_y$ are focal lengths and $(c_x, c_y)$ is the principal point. For a reference object of known physical size $L_{\mathrm{ref}}$ (e.g., door height 2.1\,m, scaffold tube diameter 48\,mm) that spans $p$ pixels in the image at pixel location $(u_r, v_r)$, the metric depth at that point is obtained from similar triangles:
+\begin{equation}
+    Z_{\mathrm{ref}} = \frac{L_{\mathrm{ref}} \cdot f_x}{p \cdot \rho_x},
+\end{equation}
+where $\rho_x$ is the physical pixel size. The scale factor $s$ aligning the relative depth map to metric scale is then
+\begin{equation}
+    s = \frac{Z_{\mathrm{ref}}}{Z_{\mathrm{rel}}(u_r, v_r)},
+\end{equation}
+yielding the metric depth at every pixel:
+\begin{equation}
+    Z_{\mathrm{metric}}(u, v) = s \cdot Z_{\mathrm{rel}}(u, v) = \frac{Z_{\mathrm{ref}} \cdot Z_{\mathrm{rel}}(u, v)}{Z_{\mathrm{rel}}(u_r, v_r)}.
+\end{equation}
+The resulting metric depth map enables estimation of each object's absolute 3D position and inter-object distances in physical units (meters).
+
+\subsection{Fusion Stage: Unified Object-Centric Scene Representation}
+\label{subsec:fusion}
+
+The outputs of the two streams are subsequently fused to construct a unified object-centric scene graph. This integration stage aligns object semantics from the VLM, precise segmentation masks from SAM3, and metric depth information from the depth reconstruction pipeline. For each pixel $(u,v)$ belonging to a segmentation mask with metric depth $Z$, we back-project to 3D camera coordinates using the inverse camera projection:
+\begin{equation}
+    \mathbf{X} = Z \cdot \mathbf{K}^{-1} \cdot [u,\, v,\, 1]^\top,
+\end{equation}
+where $\mathbf{K}$ is the $3\times3$ intrinsic matrix and $\mathbf{X}=(X,Y,Z)^\top$ is the 3D point. For each segmented object $i$ with mask $\mathcal{M}_i$, the 3D centroid is computed as
+\begin{equation}
+    \mathbf{p}_i = \frac{1}{|\mathcal{M}_i|} \sum_{(u,v) \in \mathcal{M}_i} Z_{\mathrm{metric}}(u,v) \cdot \mathbf{K}^{-1} [u,\, v,\, 1]^\top,
+\end{equation}
+associating each semantic label with a metric 3D position.
+
+This fusion overcomes a fundamental limitation of purely geometric or purely semantic approaches: geometric methods lack the contextual understanding needed for hazard identification, while semantic methods typically operate in image space without metric scale~\cite{ref3}. By combining both, we obtain a representation that encodes safety-relevant entities and their spatial relationships (e.g., ``worker within 1.5\,m of excavation edge,'' ``equipment adjacent to floor opening'') in a form suitable for quantitative safety analysis.
+
+\subsection{Downstream Safety Analytics}
+\label{subsec:downstream}
+
+The fused object-centric scene graph supports four primary downstream construction safety analysis tasks:
+
+The fused scene graph enables quantitative safety analysis. For any two entities with 3D positions $\mathbf{p}_i = (x_i, y_i, z_i)^\top$ and $\mathbf{p}_j = (x_j, y_j, z_j)^\top$, the Euclidean distance is
+\begin{equation}
+    d_{\mathrm{3D}}(\mathbf{p}_i, \mathbf{p}_j) = \|\mathbf{p}_i - \mathbf{p}_j\|_2 = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2 + (z_i - z_j)^2}.
+\end{equation}
+For ground-level proximity (e.g., worker to excavation edge), the horizontal distance ignoring height is
+\begin{equation}
+    d_{\mathrm{horiz}}(\mathbf{p}_i, \mathbf{p}_j) = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}.
+\end{equation}
+For edge and opening approach analysis, the distance from a worker at $\mathbf{p}_w$ to a hazard plane defined by normal $\mathbf{n}$ and point $\mathbf{q}$ is
+\begin{equation}
+    d_{\mathrm{plane}}(\mathbf{p}_w, \mathbf{n}, \mathbf{q}) = \frac{|\mathbf{n}^\top (\mathbf{p}_w - \mathbf{q})|}{\|\mathbf{n}\|_2}.
+\end{equation}
+Proximity-risk is flagged when $d_{\mathrm{3D}}(\mathbf{p}_{\mathrm{worker}}, \mathbf{p}_{\mathrm{hazard}}) < \tau_{\mathrm{risk}}$ or $d_{\mathrm{horiz}}(\cdot) < \tau_{\mathrm{risk}}$, where $\tau_{\mathrm{risk}}$ is a safety threshold (e.g., 1.5\,m for excavation edges, 2\,m for machinery).
+
+\begin{itemize}
+    \item \textbf{Proximity-risk assessment:} Quantifying the distance between workers and hazardous objects (e.g., machinery, falling zones) to flag unsafe proximity. Dynamic buffer zones are defined around hazards, and worker positions are evaluated against these zones using the metric depth and horizontal distance estimates.
+    
+    \item \textbf{Hazard-zone intrusion detection:} Determining whether workers or equipment have entered predefined hazard zones, such as the swing radius of a crane or exclusion zones around excavations. The metric 3D representation enables the definition of geofenced volumes around floor openings and other high-risk areas.
+    
+    \item \textbf{Human--machine interaction risk evaluation:} Assessing risk when workers are in close proximity to moving equipment or operational machinery. Spatiotemporal trajectory analysis, supported by the fused semantic and metric representation, allows for the identification of potential collision or struck-by scenarios.
+    
+    \item \textbf{Edge and opening approach analysis:} Estimating distances of workers to unprotected edges, floor openings, and fall hazards. Orientation-aware distance metrics, informed by both object semantics and metric depth, support the prevention of falls from height.
+\end{itemize}
+
+Together, these analytics demonstrate the utility of the proposed dual-stream fusion framework for real-time and intelligent construction safety monitoring.
+
+\section{Case Study}
+
+\subsection{Experiment Overview(Muzamil)}
+To evaluate the effectiveness of the proposed robotic construction safety inspection framework, experiments were conducted using a TurboPi mobile robotic platform to collect real-time visual data from simulated workplace safety scenarios. The robot, powered by an onboard Raspberry Pi computer, was operated using both the WonderPi graphical interface and custom Python scripts to enable flexible navigation and automated image acquisition. Multiple hazardous situations were intentionally staged in an indoor experimental environment to replicate common construction safety risks. During operation, the robot captured images from a ground-level inspection perspective while navigating along predefined paths. All captured visual data were transferred to cloud storage using Google Drive for centralized dataset management. The collected dataset was subsequently used for Vision-Language Model-based hazard reasoning and localization.
+% \begin{table}[t]
+% \centering
+% \caption{Experimental configuration of the TurboPi robotic platform}
+% \label{tab:turbopi_spec}
+% \begin{tabular}{ll}
+% \hline
+% \textbf{Component} & \textbf{Description} \\
+% \hline
+% Platform Type & Mobile ground inspection robot \\
+% Controller & Raspberry Pi embedded system with Linux OS \\
+% Camera & RGB camera with pan--tilt mechanism \\
+% Camera Rotation & $180^{\circ}$ (horizontal), $130^{\circ}$ (vertical) \\
+% Mobility & Four-wheel mecanum drive system \\
+% Control Interface & WonderPi GUI and Python scripts \\
+% Communication & Wi-Fi-based remote operation \\
+% Inspection Viewpoint & Ground-level visual monitoring \\
+% \hline
+% \end{tabular}
+% \end{table}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.48\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/Image (32).jpg}
+    \caption{Front view}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/Image (31).jpg}
+    \caption{Side view}
+\end{subfigure}
+\caption{TurboPi robotic platform used for real-time visual data collection during safety inspection experiments.}
+\label{fig:turbopi_views}
+\end{figure}
+\subsection{Turbo Pi Robot Car}
+
+The experimental data were collected using a TurboPi mobile robotic platform configured as a ground-level visual inspection system. The robot is powered by an onboard Raspberry Pi embedded computer responsible for motion control, sensor management, and image acquisition. A wide-angle RGB camera mounted on a two-degree-of-freedom pan--tilt mechanism enables flexible visual inspection by providing horizontal rotation up to $180^{\circ}$ and vertical rotation up to $130^{\circ}$. The robot employs a four-wheel mecanum drive system that allows omnidirectional motion, enabling efficient navigation and viewpoint adjustment in confined indoor environments.
+
+The robotic platform supports both manual and programmatic operation. During the experiments, the robot was controlled using the WonderPi graphical interface as well as Python-based scripts executed on the Raspberry Pi to facilitate automated navigation and real-time image capture. Wireless communication through Wi-Fi enabled remote monitoring and data transfer during the inspection process. The physical appearance of the TurboPi robotic platform used for data collection is shown in Fig.~\ref{fig:turbopi_views}. 
+\subsection{Experimental Environment}
+
+The experiments were conducted in a controlled indoor environment designed to simulate typical workplace safety conditions encountered in construction and industrial inspection scenarios. The experimental area consisted of corridor and laboratory spaces where various safety hazards were intentionally staged to replicate realistic operational risks. These included unstable working platforms, obstructed walking paths, exposed electrical components, and confined working spaces. The environment was arranged to allow the TurboPi robot to navigate along predefined inspection paths while capturing visual observations from multiple viewpoints. Objects such as chairs, tables, boxes, and electrical cables were strategically positioned to create representative safety scenarios. This controlled setup enabled consistent data collection under repeatable conditions while maintaining variability in scene composition, object placement, and worker posture. All image acquisition sessions were performed under normal indoor lighting conditions without the use of additional illumination equipment. The experimental layout allowed the robot to perform ground-level visual inspection similar to that expected in practical robotic safety monitoring applications.
+
+
+
+% \subsection{Data Collection Procedure}
+
+% Visual data were collected using the TurboPi mobile robotic platform during multiple experimental sessions conducted in the controlled indoor environment. Prior to each session, predefined inspection paths were established to ensure consistent coverage of all staged safety scenarios. The robot was operated using both the WonderPi graphical control interface and Python-based control scripts executed on the onboard Raspberry Pi, enabling flexible navigation and automated image acquisition.
+
+% During robot movement, the onboard RGB camera continuously captured images from a ground-level inspection perspective. This viewpoint simulates the operational conditions of an autonomous robotic safety inspector deployed in real-world construction environments. Images were recorded at varying distances and viewing angles to introduce diversity in scene composition and object visibility. All captured visual data were automatically transferred to a cloud-based storage repository using Google Drive, enabling centralized dataset management and facilitating subsequent processing using Vision-Language Models. The collected dataset includes images representing both safe and unsafe workplace conditions across multiple staged scenarios.
+\subsection{Scenario Design}
+\begin{figure}[t]
+\centering
+
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (35).jpg}
+\caption{Caught-in or trapped scenario}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (24).jpg}
+\caption{Trip hazard due to cable placement}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (25).jpg}
+\caption{Obstructed walking path}
+\end{subfigure}
+
+\vspace{0.4em}
+
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (23).jpg}
+\caption {Electric exposure hazard}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (26).jpg}
+\caption{Unsafe working posture }
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{images/Image (28).jpg}
+\caption{}
+\end{subfigure}
+
+\caption{Representative safety scenarios designed for robotic inspection experiments. The staged scenes simulate common workplace hazards including unsafe working posture, trip hazards, movement obstruction, electrical exposure, and caught-in conditions.}
+\label{fig:scenarios}
+\end{figure}
+To evaluate the effectiveness of the proposed robotic safety inspection framework, multiple workplace safety scenarios were intentionally staged in the experimental environment. The scenarios were designed to simulate common hazards that may be encountered in construction and industrial settings, allowing the robotic platform to capture diverse visual conditions for subsequent Vision-Language Model analysis. The scenario design focused on recreating representative unsafe situations involving worker posture, object handling, electrical exposure, obstructed movement paths, and confined-space-like conditions. Each scenario was arranged using commonly available indoor objects such as chairs, tables, cardboard boxes, power outlets, and electrical cables. Human participants were instructed to perform specific actions to imitate realistic unsafe behaviors and operational risks.
+
+The designed scenarios include: 
+(i) fall-related hazards caused by standing on unstable furniture while reaching elevated surfaces, 
+(ii) electrical hazards involving interaction with exposed wiring or power outlets, 
+(iii) trip hazards caused by cables placed along walking paths, 
+(iv) caught-in or trapped situations involving a worker positioned beneath a desk or table, 
+(v) obstructed-vision scenarios in which a worker carries stacked boxes that limit visibility, and 
+(vi) material-handling scenarios that simulate collision or struck-by risks during load transport. These staged scenarios were selected to provide diverse visual contexts for robotic inspection and to evaluate the ability of the proposed system to recognize and reason about different categories of workplace hazards from ground-level observations. Representative examples of the designed scenarios are shown in Fig.~\ref{fig:scenarios}.
+
+\subsection{Results (Sree)}
+
+\section{Conclusions}
+
+
+%Bibliography
+\bibliographystyle{unsrtnat}  
+\bibliography{references}  
+
+
+\end{document}
