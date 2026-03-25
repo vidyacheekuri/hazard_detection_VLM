@@ -1,0 +1,79 @@
+\begin{thebibliography}{9}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Bureau of Labor Statistics}(2023)]{BLS2023cfi}
+{Bureau of Labor Statistics}.
+\newblock National census of fatal occupational injuries in 2022.
+\newblock Technical report, U.S. Department of Labor, 2023.
+\newblock News release CFOI-2023 (accessed 2025).
+
+\bibitem[Teizer et~al.(2015)Teizer, Cheng, and Fang]{teizer2015personnel}
+Jochen Teizer, Tao Cheng, and Yuming Fang.
+\newblock Personnel tracking and location technology in construction: A
+  literature review and future research directions.
+\newblock \emph{Advanced Engineering Informatics}, 29\penalty0 (3):\penalty0
+  570--582, 2015.
+
+\bibitem[Fang et~al.(2020)Fang, Luo, Love, and Ding]{fang2020behaviour}
+Weili Fang, Hanbin Luo, Peter E.~D. Love, and Lieyun Ding.
+\newblock Computer vision for behaviour-based safety in construction: A review
+  and future directions.
+\newblock \emph{Advanced Engineering Informatics}, 43:\penalty0 100989, 2020.
+
+\bibitem[Zhu et~al.(2022)Zhu, Chen, and Masoud]{zhu2022intelligent}
+Zhenhua Zhu, Cheng Chen, and Osama Masoud.
+\newblock Intelligent monitoring of construction safety: A review of data
+  sources, methods, and future directions.
+\newblock \emph{Automation in Construction}, 139:\penalty0 104298, 2022.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever]{radford2021learning}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{Proceedings of the International Conference on Machine
+  Learning}, volume 139, pages 8748--8763. PMLR, 2021.
+
+\bibitem[Kirillov et~al.(2023)Kirillov, Mintun, Ravi, Mao, Rolland, Gustafson,
+  Xiao, Whitehead, Berg, Lo, Doll{\'a}r, and Girshick]{kirillov2023segment}
+Alexander Kirillov, Eric Mintun, Nikhila Ravi, Hanzi Mao, Chloe Rolland, Laura
+  Gustafson, Tete Xiao, Spencer Whitehead, Alexander~C. Berg, Wan-Yen Lo, Piotr
+  Doll{\'a}r, and Ross Girshick.
+\newblock Segment anything.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, pages 4015--4026, 2023.
+
+\bibitem[Ravi et~al.(2024)Ravi, Gabeur, Hu, Hu, Ryali, Ma, Li, Alwala, Radle,
+  Rolland, Gustafson, Mintun, Pan, Alwala, Whitehead, Berg, Lo, Girshick,
+  Doll{\'a}r, and Feichtenhofer]{ravi2024sam2}
+Nikhila Ravi, Valentin Gabeur, Yuan-Ting Hu, Ronghang Hu, Chaitanya Ryali, Teng
+  Ma, Haitham Li, Karteek~V. Alwala, Chloe Radle, Chloe Rolland, Laura
+  Gustafson, Eric Mintun, Junting Pan, Karteek Alwala, Spencer Whitehead,
+  Alexander~C. Berg, Wan-Yen Lo, Ross Girshick, Piotr Doll{\'a}r, and Christoph
+  Feichtenhofer.
+\newblock {SAM} 2: Segment anything in images and videos.
+\newblock \emph{arXiv preprint arXiv:2408.00714}, 2024.
+
+\bibitem[Ranftl et~al.(2022)Ranftl, Lasinger, Hirschmuller, and
+  Koltun]{ranftl2022towards}
+Ren{\'e} Ranftl, Katrin Lasinger, Michael Hirschmuller, and Vladlen Koltun.
+\newblock Towards robust monocular depth estimation: Mixing datasets for
+  zero-shot cross-dataset transfer.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 44\penalty0 (3):\penalty0 1623--1637, 2022.
+
+\bibitem[Yang et~al.(2024)Yang, Kang, Huang, Zhao, Xu, Feng, and
+  Zhao]{yang2024depth}
+Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu, Jiashi Feng, and
+  Hengshuang Zhao.
+\newblock Depth anything: Unleashing the power of large-scale unlabeled data.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 10371--10381, 2024.
+
+\end{thebibliography}
