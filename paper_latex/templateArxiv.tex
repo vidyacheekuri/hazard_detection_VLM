@@ -31,17 +31,17 @@
 \usepackage{url}            % simple URL typesetting
 \usepackage{booktabs}       % professional-quality tables
 \usepackage{amsfonts}       % blackboard math symbols
-\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+% \usepackage{nicefrac}   % optional; not used in this manuscript
 \usepackage{microtype}      % microtypography
-\usepackage{lipsum}
+% \usepackage{lipsum}  % not required for this manuscript
 \usepackage{fancyhdr}       % header
 \usepackage{graphicx}       % graphics
-\graphicspath{{media/}}     % organize your images and other figures under media/ folder
+\graphicspath{{images/}{media/}}  % figures in images/ (this paper) and optional media/
 \usepackage{amsmath} 
 \usepackage{float} 
 \usepackage[numbers,sort&compress]{natbib}
 % \usepackage[authoryear,round]{natbib}
-\usepackage{enumitem}
+% \usepackage{enumitem}  % optional; standard list envs suffice here
 
 %Header
 \pagestyle{fancy}
@@ -110,6 +110,15 @@
 \begin{document}
 \maketitle
 \section{Introduction}
+
+Construction remains one of the most hazardous industrial sectors worldwide. Fatal and severe injuries continue to arise from falls, struck-by incidents, caught-in/between events, and electrical exposure, despite decades of regulation and site-level safety programs~\cite{BLS2023cfi}. A persistent challenge is that hazardous situations are often transient: they depend on concurrent placement of workers, equipment, materials, and temporary structures, so risk is fundamentally \emph{situational} and spatial. Traditional safety management still relies heavily on manual walkthroughs, supervisor vigilance, and lagging indicators; these approaches scale poorly on large or complex sites and offer limited repeatability for quantitative audit trails~\cite{teizer2015personnel}.
+
+Over the past decade, fixed cameras, wearables, and mobile sensing have motivated a substantial body of work on automated construction monitoring, including vision-based detection of personal protective equipment, unsafe postures, and proximity to heavy equipment~\cite{fang2020behaviour,zhu2022intelligent}. Deep learning models have improved accuracy under curated conditions, yet many deployed pipelines remain \emph{category-centric}: they excel at recognizing predefined object or activity classes but struggle with open-vocabulary hazard reasoning, rare configurations, and context that human inspectors express in language (e.g., ``unprotected edge near stacked material''). At the same time, semantic predictions alone are often insufficient for standards-aligned analytics: minimum approach distances, exclusion zones, and guardrail performance are defined in metric units and require reliable three-dimensional spatial grounding, not only image-plane locations~\cite{fang2020behaviour}.
+
+Recent vision--language models (VLMs), pretrained on large-scale image--text pairs, provide a promising path toward flexible, promptable semantic understanding of site imagery~\cite{radford2021learning}. Complementarily, promptable segmentation models such as Segment Anything and its successors can convert coarse visual or linguistic cues into accurate instance masks~\cite{kirillov2023segment,ravi2024sam2}. Parallel advances in monocular depth estimation now deliver dense relative depth maps with improved robustness across scenes~\cite{ranftl2022towards,yang2024depth}. Individually, these tools address either \emph{what} is in the scene or \emph{how far} scene points are from the camera; safety decisions on site routinely require both, tightly coupled.
+
+This paper presents a dual-stream fusion framework for construction-site safety analysis from a single RGB image. One stream performs semantic--spatial perception by combining a VLM with SAM3-style promptable segmentation to identify safety-critical entities and recover precise region boundaries. A second stream estimates dense depth and calibrates it to metric scale using camera intrinsics and known reference dimensions, enabling physically meaningful distances. The two streams are fused into a unified object-centric scene representation that supports downstream analytics, including proximity-risk assessment, hazard-zone intrusion checks, human--machine interaction risk cues, and edge or opening approach analysis. We further report an exploratory robotic data-collection case study using a TurboPi mobile platform in staged indoor scenarios to obtain ground-level inspection imagery compatible with vision-language hazard reasoning. The remainder of the paper reviews related work, formalizes the methodology, describes the case study, and outlines conclusions.
+
 \section{Literature Review}
 
 % Methodology section for construction safety paper
@@ -133,18 +142,18 @@ As shown in Figure~\ref{fig:workflow}, the left stream addresses traditional com
 \subsection{Semantic-Spatial Perception Pipeline}
 \label{subsec:semantic-stream}
 
-The first processing stream addresses the challenge of identifying and delineating safety-critical entities within the scene. Traditional computer vision approaches often struggle with context-specific hazard identification in construction environments, where domain knowledge and semantic reasoning are essential~\cite{ref1}. To overcome these limitations, we employ a two-stage pipeline comprising a Vision-Language Model (VLM) and Segment Anything Model v3 (SAM3).
+The first processing stream addresses the challenge of identifying and delineating safety-critical entities within the scene. Traditional computer vision approaches often struggle with context-specific hazard identification in construction environments, where domain knowledge and semantic reasoning are essential~\cite{fang2020behaviour,zhu2022intelligent}. To overcome these limitations, we employ a two-stage pipeline comprising a Vision-Language Model (VLM) and Segment Anything Model v3 (SAM3).
 
 \textbf{Stage 1: VLM-based Object Identification.} The input image is first processed by a Vision-Language Model, which leverages its pretrained knowledge to identify salient site objects and provide coarse spatial regions (e.g., bounding boxes or approximate masks) for each. The VLM outputs semantic labels and object proposals for construction-specific entities such as workers, equipment, tools, floor openings, guardrails, scaffolding, and other safety-relevant objects, even under cluttered and partially occluded conditions. This stage addresses the need for context-aware, domain-specific understanding that purely geometric or low-level vision methods cannot readily achieve.
 
 
 
-\textbf{Stage 2: Fine-Grained Segmentation with SAM3.} The coarse object proposals and semantic labels produced by the VLM serve as prompts for SAM3~\cite{sam3}, which performs fine-grained instance segmentation. SAM3 refines the approximate regions into precise, pixel-accurate object boundaries, producing segmentation masks for each detected entity. This two-stage design combines the VLM's semantic and contextual understanding with SAM3's strong segmentation capabilities, yielding precise boundaries for workers, equipment, tools, floor openings, guardrails, and other safety-relevant entities without requiring extensive task-specific training.
+\textbf{Stage 2: Fine-Grained Segmentation with SAM3.} The coarse object proposals and semantic labels produced by the VLM serve as prompts for SAM3~\cite{kirillov2023segment,ravi2024sam2}, which performs fine-grained instance segmentation. SAM3 refines the approximate regions into precise, pixel-accurate object boundaries, producing segmentation masks for each detected entity. This two-stage design combines the VLM's semantic and contextual understanding with SAM3's strong segmentation capabilities, yielding precise boundaries for workers, equipment, tools, floor openings, guardrails, and other safety-relevant entities without requiring extensive task-specific training.
 
 \subsection{Metric Depth Reconstruction Pipeline}
 \label{subsec:depth-stream}
 
-The second processing stream addresses the recovery of metric scene geometry from a single RGB image. While the semantic stream provides \emph{what} objects are present and \emph{where} they are located in image space, many safety analytics require absolute distances and metric scale. We therefore process the same input image through a monocular depth estimation model to recover per-pixel scene depth~\cite{ref2}.
+The second processing stream addresses the recovery of metric scene geometry from a single RGB image. While the semantic stream provides \emph{what} objects are present and \emph{where} they are located in image space, many safety analytics require absolute distances and metric scale. We therefore process the same input image through a monocular depth estimation model to recover per-pixel scene depth~\cite{ranftl2022towards,yang2024depth}.
 
 The raw depth output $Z_{\mathrm{rel}}(u,v)$ provides relative depth ordering and approximate distance cues but lacks metric scale. Under the pinhole camera model, a 3D point $\mathbf{P} = (X, Y, Z)^\top$ in camera coordinates projects to image coordinates $(u, v)$ via
 \begin{equation}
@@ -177,7 +186,7 @@ where $\mathbf{K}$ is the $3\times3$ intrinsic matrix and $\mathbf{X}=(X,Y,Z)^\t
 \end{equation}
 associating each semantic label with a metric 3D position.
 
-This fusion overcomes a fundamental limitation of purely geometric or purely semantic approaches: geometric methods lack the contextual understanding needed for hazard identification, while semantic methods typically operate in image space without metric scale~\cite{ref3}. By combining both, we obtain a representation that encodes safety-relevant entities and their spatial relationships (e.g., ``worker within 1.5\,m of excavation edge,'' ``equipment adjacent to floor opening'') in a form suitable for quantitative safety analysis.
+This fusion overcomes a fundamental limitation of purely geometric or purely semantic approaches: geometric methods lack the contextual understanding needed for hazard identification, while semantic methods typically operate in image space without metric scale~\cite{fang2020behaviour,zhu2022intelligent}. By combining both, we obtain a representation that encodes safety-relevant entities and their spatial relationships (e.g., ``worker within 1.5\,m of excavation edge,'' ``equipment adjacent to floor opening'') in a form suitable for quantitative safety analysis.
 
 \subsection{Downstream Safety Analytics}
 \label{subsec:downstream}
