@@ -1,0 +1,13 @@
+# Local dev / Cursor Pylance: pip install -r requirements.txt
+# Then Python: Select Interpreter → that environment (so "import numpy" resolves).
+numpy>=1.26.0,<2.3
+pandas>=2.0.0,<3
+scipy>=1.14.0
+torch
+torchvision
+transformers>=4.48.0
+accelerate>=0.33.0
+safetensors>=0.4.3
+pillow>=10.0.0,<12
+matplotlib>=3.8.0
+numexpr>=2.10.2

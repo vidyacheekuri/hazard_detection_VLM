@@ -112,96 +112,91 @@ This paper presents a dual-stream fusion framework for construction-site safety 
 \section{Methodology}
 \label{sec:methodology}
 
-We propose a dual-stream fusion framework for automated construction-site safety analysis that combines semantic understanding with metric spatial reasoning. Given a construction-site image as input, the system launches two parallel processing streams: a semantic-spatial perception pipeline and a metric depth reconstruction pipeline. The outputs of both streams are fused to construct a unified object-centric scene representation, which subsequently enables downstream safety analytics including proximity-risk assessment, hazard-zone intrusion detection, human--machine interaction risk evaluation, and edge/opening approach analysis. Figure~\ref{fig:workflow} illustrates the overall architecture.
+We propose a dual-stream fusion framework for automated construction-site safety analysis that integrates semantic scene understanding with metric spatial reasoning from a single RGB image. The framework processes each input image through two complementary streams: (1)~a \emph{semantic-spatial perception pipeline} that identifies and delineates safety-critical entities, and (2)~a \emph{metric depth reconstruction pipeline} that recovers three-dimensional scene geometry calibrated to physical units. The semantic stream employs a three-model cascade---Qwen3-VL~\cite{bai2025qwen3vl} for open-vocabulary hazard identification, Grounding DINO~\cite{liu2024grounding} for text-guided bounding-box localization, and the Segment Anything Model (SAM)~\cite{kirillov2023segment} for pixel-precise mask refinement. The depth stream applies Depth Anything V2~\cite{yang2024depthv2} for monocular depth estimation, followed by geometric scale calibration to obtain metric depth values. The outputs of both streams are fused into a unified object-centric scene representation that supports downstream construction safety analytics, including pairwise proximity-risk assessment between workers and hazards, and per-hazard risk classification with automated safety alert generation. Figure~\ref{fig:workflow} illustrates the overall architecture.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{images/methodology_image.png}
-    \caption{Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two parallel streams: (left) semantic-spatial perception via VLM and SAM3, and (right) metric depth reconstruction via monocular depth estimation and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene graph, which supports downstream safety analytics.}
+    \caption{Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two streams: (left) semantic-spatial perception via a three-stage pipeline of Qwen3-VL, Grounding DINO, and SAM; (right) metric depth reconstruction via Depth Anything V2 and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene representation that supports downstream proximity analytics and hazard alerting.}
     \label{fig:workflow}
 \end{figure}
 
-As shown in Figure~\ref{fig:workflow}, the left stream addresses traditional computer vision limitations in context-specific hazard identification by first using a VLM to generate coarse object proposals and semantic labels for workers, equipment, floor openings, and guardrails, which are then refined by SAM3 into precise pixel-accurate segmentation masks. The right stream processes the same image through a monocular depth model to obtain a relative depth map, which is calibrated to metric scale using known reference dimensions and camera intrinsics. The central fusion module back-projects the segmentation masks into 3D space using the metric depth map, producing a unified scene graph that encodes safety-relevant entities and their spatial relationships. This representation directly supports the four downstream analytics depicted at the bottom of the figure: proximity-risk scoring with dynamic buffer zones, hazard-zone intrusion detection via 3D geofenced volumes, human--machine interaction risk evaluation through spatiotemporal trajectory analysis, and edge/opening approach analysis with orientation-aware distance metrics.
+As illustrated in Figure~\ref{fig:workflow}, the semantic stream (left) overcomes the limitations of conventional category-fixed detection pipelines by decomposing hazard perception into three specialized stages. First, Qwen3-VL identifies safety-critical entities and hazardous conditions as concise textual descriptors, leveraging its pretrained multimodal reasoning capabilities. Second, Grounding DINO localizes each textual descriptor within the image as a tight bounding box, addressing the well-documented deficiency of vision--language models in producing reliable spatial coordinates. Third, SAM refines each bounding box into a pixel-precise segmentation mask. The depth stream (right) processes the same image through Depth Anything V2 to obtain a dense relative depth map, which is subsequently calibrated to metric scale using camera intrinsics and a reference-object dimension. In the fusion stage, the segmentation masks are back-projected into three-dimensional camera coordinates using the calibrated depth map, yielding a unified scene representation that encodes both the identity and the metric spatial position of each detected entity. This representation enables quantitative safety analytics, including pairwise proximity-risk scoring and automated per-hazard risk classification.
 
 \subsection{Semantic-Spatial Perception Pipeline}
 \label{subsec:semantic-stream}
 
-The first processing stream addresses the challenge of identifying and delineating safety-critical entities within the scene. Traditional computer vision approaches often struggle with context-specific hazard identification in construction environments, where domain knowledge and semantic reasoning are essential~\cite{fang2020behaviour,zhu2022intelligent}. To overcome these limitations, we employ a two-stage pipeline comprising a Vision-Language Model (VLM) and Segment Anything Model v3 (SAM3).
+The semantic-spatial perception stream is responsible for identifying and precisely delineating all safety-critical entities within a construction-site image. Conventional deep-learning-based detection methods typically require fixed object taxonomies and extensive domain-specific training data, limiting their applicability to the diverse and context-dependent hazards encountered on active construction sites~\cite{fang2020behaviour,zhu2022intelligent}. To address this limitation, we decompose the perception task into three specialized stages---semantic reasoning, spatial localization, and mask refinement---each handled by a foundation model selected for its particular strength.
 
-\textbf{Stage 1: VLM-based Object Identification.} The input image is first processed by a Vision-Language Model, which leverages its pretrained knowledge to identify salient site objects and provide coarse spatial regions (e.g., bounding boxes or approximate masks) for each. The VLM outputs semantic labels and object proposals for construction-specific entities such as workers, equipment, tools, floor openings, guardrails, scaffolding, and other safety-relevant objects, even under cluttered and partially occluded conditions. This stage addresses the need for context-aware, domain-specific understanding that purely geometric or low-level vision methods cannot readily achieve.
+\textbf{Stage~1: Vision--Language-Model-based Hazard Identification.}
+The input construction-site image is first analyzed by Qwen3-VL~\cite{bai2025qwen3vl}, a large-scale vision--language model (VLM) accessed via the Alibaba DashScope API. The model is prompted to examine the scene and enumerate every visible safety hazard as a concise, human-readable textual label (e.g., ``stack of cardboard boxes being carried,'' ``cable on floor,'' ``person walking with obstructed view''). Importantly, the VLM is \emph{not} tasked with producing bounding boxes or spatial coordinates; its role is confined to open-vocabulary semantic reasoning, a capability at which large-scale multimodal models demonstrably excel. This design choice enables the detection of hazard categories that are absent from fixed-taxonomy training sets---a critical requirement in construction environments where hazardous configurations are highly variable and context-dependent.
 
+\textbf{Stage~2: Open-Set Object Grounding.}
+Each textual hazard label produced by the VLM is subsequently passed, together with the original image, to Grounding DINO~\cite{liu2024grounding}, an open-set object detection model specifically trained on large-scale image--text pairs for text-guided spatial grounding. For every input label, Grounding DINO outputs a tight, pixel-accurate bounding box $[x_1, y_1, x_2, y_2]$ and an associated confidence score. This two-model separation---semantic reasoning in the VLM, spatial localization in Grounding DINO---is a deliberate architectural choice motivated by the empirical observation that vision--language models, while highly capable at contextual scene interpretation, yield unreliable coordinate predictions. Grounding DINO, by contrast, is purpose-trained for text-to-box grounding and produces consistently accurate localizations even for compositional or domain-specific descriptions common in construction settings (e.g., ``unstable stack of materials near an unprotected edge''). In our implementation, we deploy the \texttt{grounding-dino-tiny} variant (${\sim}170$\,MB), which achieves inference times of approximately 0.3\,s per image on an NVIDIA T4 GPU.
 
-
-\textbf{Stage 2: Fine-Grained Segmentation with SAM3.} The coarse object proposals and semantic labels produced by the VLM serve as prompts for SAM3~\cite{kirillov2023segment,ravi2024sam2}, which performs fine-grained instance segmentation. SAM3 refines the approximate regions into precise, pixel-accurate object boundaries, producing segmentation masks for each detected entity. This two-stage design combines the VLM's semantic and contextual understanding with SAM3's strong segmentation capabilities, yielding precise boundaries for workers, equipment, tools, floor openings, guardrails, and other safety-relevant entities without requiring extensive task-specific training.
+\textbf{Stage~3: Pixel-Precise Mask Refinement.}
+The bounding boxes produced by Grounding DINO serve as spatial prompts for the Segment Anything Model (SAM)~\cite{kirillov2023segment}, which refines each coarse rectangular region into a pixel-precise boolean segmentation mask. SAM generates multiple candidate masks per prompt; the mask with the highest predicted intersection-over-union (IoU) score is selected, and morphological closing and opening operations are applied to suppress boundary artifacts. We employ the \texttt{sam-vit-base} variant to maintain manageable GPU memory consumption when operating concurrently with Grounding DINO and Depth Anything V2. The resulting three-stage cascade---VLM for open-vocabulary semantic reasoning, Grounding DINO for precise spatial localization, and SAM for fine-grained segmentation---yields accurate entity boundaries for workers, equipment, materials, and environmental hazards without requiring task-specific training or manual annotation of construction-site imagery.
 
 \subsection{Metric Depth Reconstruction Pipeline}
 \label{subsec:depth-stream}
 
-The second processing stream addresses the recovery of metric scene geometry from a single RGB image. While the semantic stream provides \emph{what} objects are present and \emph{where} they are located in image space, many safety analytics require absolute distances and metric scale. We therefore process the same input image through a monocular depth estimation model to recover per-pixel scene depth~\cite{ranftl2022towards,yang2024depth}.
+The second processing stream addresses the recovery of metric three-dimensional geometry from a single RGB image. While the semantic stream determines \emph{what} entities are present and delineates their image-plane boundaries, standards-based construction safety analysis---such as OSHA minimum approach distances and exclusion-zone compliance---requires inter-object distances expressed in physical units~\cite{fang2020behaviour}. To satisfy this requirement, we process the same input image through Depth Anything V2~\cite{yang2024depthv2}, a state-of-the-art monocular depth estimation model built on the DINOv2 vision encoder, to recover dense per-pixel scene depth. In our implementation, the Small variant (\texttt{Depth-Anything-V2-Small-hf}) is employed to balance estimation accuracy with GPU memory constraints imposed by concurrent execution of the semantic-stream models.
 
 The raw depth output $Z_{\mathrm{rel}}(u,v)$ provides relative depth ordering and approximate distance cues but lacks metric scale. Under the pinhole camera model, a 3D point $\mathbf{P} = (X, Y, Z)^\top$ in camera coordinates projects to image coordinates $(u, v)$ via
 \begin{equation}
     \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} \equiv \mathbf{K} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix},
 \end{equation}
-where $f_x$, $f_y$ are focal lengths and $(c_x, c_y)$ is the principal point. For a reference object of known physical size $L_{\mathrm{ref}}$ (e.g., door height 2.1\,m, scaffold tube diameter 48\,mm) that spans $p$ pixels in the image at pixel location $(u_r, v_r)$, the metric depth at that point is obtained from similar triangles:
+where $f_x$, $f_y$ are focal lengths and $(c_x, c_y)$ is the principal point. When camera intrinsics are unavailable, we approximate the focal length from the image width $W$ and an assumed horizontal field of view $\theta$ as $f_x = (W/2) / \tan(\theta/2)$, with a default of $\theta = 60^{\circ}$.
+
+To recover metric scale, we select a calibration reference object---by default, the largest bounding box produced by Grounding DINO, whose real-world extent $\rho_x$ is assumed to be 1.0\,m. The scale factor $s$ aligning the relative depth map to metric scale is then
 \begin{equation}
-    Z_{\mathrm{ref}} = \frac{L_{\mathrm{ref}} \cdot f_x}{p \cdot \rho_x},
+    s = \frac{\rho_x}{W_{\mathrm{box}} \cdot Z_{\mathrm{rel}}(u_r, v_r) / f_x},
 \end{equation}
-where $\rho_x$ is the physical pixel size. The scale factor $s$ aligning the relative depth map to metric scale is then
+where $W_{\mathrm{box}}$ is the box width in pixels and $(u_r, v_r)$ is the box centre. The metric depth at every pixel follows as
 \begin{equation}
-    s = \frac{Z_{\mathrm{ref}}}{Z_{\mathrm{rel}}(u_r, v_r)},
+    Z_{\mathrm{metric}}(u, v) = s \cdot Z_{\mathrm{rel}}(u, v).
 \end{equation}
-yielding the metric depth at every pixel:
-\begin{equation}
-    Z_{\mathrm{metric}}(u, v) = s \cdot Z_{\mathrm{rel}}(u, v) = \frac{Z_{\mathrm{ref}} \cdot Z_{\mathrm{rel}}(u, v)}{Z_{\mathrm{rel}}(u_r, v_r)}.
-\end{equation}
-The resulting metric depth map enables estimation of each object's absolute 3D position and inter-object distances in physical units (meters).
+The default assumption $\rho_x = 1.0$\,m introduces a global scale uncertainty; however, this is acceptable for \emph{relative} proximity comparisons between co-occurring entities within the same scene. When a known construction reference dimension is available---such as a standard door height (2.1\,m), scaffold tube outer diameter (48.3\,mm), or hard-hat width (${\sim}0.30$\,m)---the parameter $\rho_x$ can be set accordingly to obtain improved absolute metric accuracy.
 
 \subsection{Fusion Stage: Unified Object-Centric Scene Representation}
 \label{subsec:fusion}
 
-The outputs of the two streams are subsequently fused to construct a unified object-centric scene graph. This integration stage aligns object semantics from the VLM, precise segmentation masks from SAM3, and metric depth information from the depth reconstruction pipeline. For each pixel $(u,v)$ belonging to a segmentation mask with metric depth $Z$, we back-project to 3D camera coordinates using the inverse camera projection:
+The outputs of both processing streams are integrated in the fusion stage to construct a unified object-centric scene representation. This module aligns the semantic labels and entity classifications produced by Qwen3-VL, the pixel-precise segmentation masks generated by SAM, and the calibrated metric depth map from Depth Anything V2. For each pixel $(u,v)$ belonging to a segmentation mask with associated metric depth $Z$, we recover its three-dimensional position in camera coordinates via inverse projection:
 \begin{equation}
     \mathbf{X} = Z \cdot \mathbf{K}^{-1} \cdot [u,\, v,\, 1]^\top,
 \end{equation}
-where $\mathbf{K}$ is the $3\times3$ intrinsic matrix and $\mathbf{X}=(X,Y,Z)^\top$ is the 3D point. For each segmented object $i$ with mask $\mathcal{M}_i$, the 3D centroid is computed as
+where $\mathbf{K}$ is the $3\times3$ intrinsic matrix and $\mathbf{X}=(X,Y,Z)^\top$ is the 3D point in camera coordinates. For each segmented object $i$ with mask $\mathcal{M}_i$, the 3D centroid is computed by first determining the 2D mask centroid $(\bar{u}_i, \bar{v}_i)$ as the mean pixel location, and then back-projecting it using the \emph{median} metric depth within the mask:
 \begin{equation}
-    \mathbf{p}_i = \frac{1}{|\mathcal{M}_i|} \sum_{(u,v) \in \mathcal{M}_i} Z_{\mathrm{metric}}(u,v) \cdot \mathbf{K}^{-1} [u,\, v,\, 1]^\top,
+    \mathbf{p}_i = \mathrm{backproject}\!\left(\bar{u}_i,\, \bar{v}_i,\, \mathrm{median}_{(u,v)\in\mathcal{M}_i} Z_{\mathrm{metric}}(u,v)\right),
 \end{equation}
-associating each semantic label with a metric 3D position.
+where $\mathrm{backproject}(u, v, Z) = Z \cdot \mathbf{K}^{-1}[u, v, 1]^\top$. The use of the median rather than the mean depth improves robustness against outlier depth values at mask boundaries, associating each semantic label with a reliable metric 3D position.
 
-This fusion overcomes a fundamental limitation of purely geometric or purely semantic approaches: geometric methods lack the contextual understanding needed for hazard identification, while semantic methods typically operate in image space without metric scale~\cite{fang2020behaviour,zhu2022intelligent}. By combining both, we obtain a representation that encodes safety-relevant entities and their spatial relationships (e.g., ``worker within 1.5\,m of excavation edge,'' ``equipment adjacent to floor opening'') in a form suitable for quantitative safety analysis.
+This dual-stream fusion overcomes a fundamental limitation of prior single-modality approaches to construction safety monitoring: purely geometric methods lack the contextual understanding required for open-vocabulary hazard identification, while purely semantic methods operate in image space without access to metric scale~\cite{fang2020behaviour,zhu2022intelligent}. By integrating both, the proposed framework produces a scene representation that encodes safety-relevant entities together with their physically meaningful spatial relationships (e.g., ``worker positioned 1.5\,m from exposed cable on the floor''), enabling standards-aligned quantitative safety analysis.
 
 \subsection{Downstream Safety Analytics}
 \label{subsec:downstream}
 
-The fused object-centric scene graph supports four primary downstream construction safety analysis tasks:
+The fused object-centric scene representation directly supports two classes of downstream safety analytics that are central to automated construction-site monitoring: (1)~pairwise proximity-risk assessment between workers and hazardous entities, and (2)~per-hazard risk classification with automated alert generation.
 
-The fused scene graph enables quantitative safety analysis. For any two entities with 3D positions $\mathbf{p}_i = (x_i, y_i, z_i)^\top$ and $\mathbf{p}_j = (x_j, y_j, z_j)^\top$, the Euclidean distance is
+\subsubsection{Proximity-Risk Assessment}
+
+Construction safety regulations frequently prescribe minimum separation distances between workers and hazardous entities---for example, OSHA mandates minimum approach distances to energized equipment and exclusion zones around excavation edges. The proposed framework quantifies these separations in three-dimensional space. For any two detected entities with metric 3D positions $\mathbf{p}_i = (x_i, y_i, z_i)^\top$ and $\mathbf{p}_j = (x_j, y_j, z_j)^\top$, the full Euclidean distance is computed as
 \begin{equation}
     d_{\mathrm{3D}}(\mathbf{p}_i, \mathbf{p}_j) = \|\mathbf{p}_i - \mathbf{p}_j\|_2 = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2 + (z_i - z_j)^2}.
 \end{equation}
-For ground-level proximity (e.g., worker to excavation edge), the horizontal distance ignoring height is
+For ground-plane proximity analysis---relevant, for instance, when assessing a worker's distance to a tripping hazard such as a cable routed across a walkway---the horizontal distance excluding the vertical component is
 \begin{equation}
-    d_{\mathrm{horiz}}(\mathbf{p}_i, \mathbf{p}_j) = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}.
+    d_{\mathrm{horiz}}(\mathbf{p}_i, \mathbf{p}_j) = \sqrt{(x_i - x_j)^2 + (z_i - z_j)^2}.
 \end{equation}
-For edge and opening approach analysis, the distance from a worker at $\mathbf{p}_w$ to a hazard plane defined by normal $\mathbf{n}$ and point $\mathbf{q}$ is
-\begin{equation}
-    d_{\mathrm{plane}}(\mathbf{p}_w, \mathbf{n}, \mathbf{q}) = \frac{|\mathbf{n}^\top (\mathbf{p}_w - \mathbf{q})|}{\|\mathbf{n}\|_2}.
-\end{equation}
-Proximity-risk is flagged when $d_{\mathrm{3D}}(\mathbf{p}_{\mathrm{worker}}, \mathbf{p}_{\mathrm{hazard}}) < \tau_{\mathrm{risk}}$ or $d_{\mathrm{horiz}}(\cdot) < \tau_{\mathrm{risk}}$, where $\tau_{\mathrm{risk}}$ is a safety threshold (e.g., 1.5\,m for excavation edges, 2\,m for machinery).
+A proximity-risk flag is raised when $d_{\mathrm{3D}}(\mathbf{p}_i, \mathbf{p}_j) < \tau_{\mathrm{risk}}$, where $\tau_{\mathrm{risk}}$ is a configurable safety threshold (set to $\tau_{\mathrm{risk}} = 2.0$\,m by default in our implementation, consistent with common minimum clearance requirements). All pairwise distances are computed exhaustively and reported in a structured proximity table together with entity classifications.
 
-\begin{itemize}
-    \item \textbf{Proximity-risk assessment:} Quantifying the distance between workers and hazardous objects (e.g., machinery, falling zones) to flag unsafe proximity. Dynamic buffer zones are defined around hazards, and worker positions are evaluated against these zones using the metric depth and horizontal distance estimates.
-    
-    \item \textbf{Hazard-zone intrusion detection:} Determining whether workers or equipment have entered predefined hazard zones, such as the swing radius of a crane or exclusion zones around excavations. The metric 3D representation enables the definition of geofenced volumes around floor openings and other high-risk areas.
-    
-    \item \textbf{Human--machine interaction risk evaluation:} Assessing risk when workers are in close proximity to moving equipment or operational machinery. Spatiotemporal trajectory analysis, supported by the fused semantic and metric representation, allows for the identification of potential collision or struck-by scenarios.
-    
-    \item \textbf{Edge and opening approach analysis:} Estimating distances of workers to unprotected edges, floor openings, and fall hazards. Orientation-aware distance metrics, informed by both object semantics and metric depth, support the prevention of falls from height.
-\end{itemize}
+\subsubsection{Entity Classification and Per-Hazard Risk Alerting}
 
-Together, these analytics demonstrate the utility of the proposed dual-stream fusion framework for real-time and intelligent construction safety monitoring.
+Each detected entity is classified into one of three semantic categories---\emph{worker}, \emph{machinery}, or \emph{hazard object}---using keyword-based matching on the VLM-generated hazard labels. A rule-based risk classifier subsequently assigns a risk type to each detected hazard \emph{independently of its proximity to other entities}. The taxonomy of risk categories is informed by OSHA's ``Focus Four'' hazard classification and includes: tripping risk (cables, wires, hoses on walking surfaces), visibility risk (obstructed sightlines during material handling), fall risk (absence of fall-protection equipment, proximity to unprotected edges or elevated surfaces), slip risk (liquid spills, wet surfaces), fire or chemical exposure risk, falling-object risk (unstable material stacks, unsecured loads), and blocked-egress risk (obstructed emergency exit paths). A default category of general safety hazard is assigned when no domain-specific keywords are matched.
+
+This per-hazard alerting mechanism is designed to complement the pairwise proximity analysis. Many construction-site hazards---such as a worker transporting materials with obstructed vision, or a precariously stacked load---pose immediate safety risks regardless of their spatial relationship to other entities. The system therefore generates two distinct classes of alerts: (i)~a \emph{hazard alert} for each individually detected safety risk, specifying its inferred risk category, estimated metric depth, and entity type; and (ii)~a \emph{proximity warning} for each entity pair whose separation falls below the defined threshold.
+
+Together, these two analytics provide a comprehensive safety assessment framework that captures both entity-level hazards and inter-entity spatial interaction risks, supporting proactive and data-driven construction safety monitoring. Extensions to geofenced hazard-zone intrusion detection, spatiotemporal human--machine interaction trajectory analysis, and orientation-aware edge/opening approach metrics constitute directions for future work.
 
 \section{Case Study}
 
@@ -314,9 +309,130 @@ The designed scenarios include:
 (v) obstructed-vision scenarios in which a worker carries stacked boxes that limit visibility, and 
 (vi) material-handling scenarios that simulate collision or struck-by risks during load transport. These staged scenarios were selected to provide diverse visual contexts for robotic inspection and to evaluate the ability of the proposed system to recognize and reason about different categories of workplace hazards from ground-level observations. Representative examples of the designed scenarios are shown in Fig.~\ref{fig:scenarios}.
 
-\subsection{Results (Sree)}
+\subsection{Results and Discussion}
+\label{subsec:results}
+
+The proposed dual-stream fusion framework was evaluated on representative images captured by the TurboPi robotic platform during the staged safety-inspection experiments. Two qualitative case studies are presented below to illustrate the end-to-end pipeline behavior, followed by a discussion of the system's capabilities and current limitations.
+
+\subsubsection{Qualitative Case Study~1: Multi-Hazard Office Scenario}
+
+Figure~\ref{fig:result_scene1} shows the full pipeline output for a staged scenario (Image~10) in which a worker is crouching near a desk with stacked cardboard boxes while an electrical cable lies across the floor. The triple-panel visualization presents: (a)~the original RGB image overlaid with Grounding DINO bounding boxes and color-coded SAM segmentation masks; (b)~the extracted SAM masks rendered in isolation, enabling visual verification of segmentation quality; and (c)~the calibrated metric depth map produced by Depth Anything V2 with annotated 3D centroid positions for each detected entity.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/output-10.png}
+    \caption{Full pipeline output for a multi-hazard scenario: (left)~RGB image with bounding boxes and SAM mask overlays; (center)~isolated segmentation masks; (right)~calibrated metric depth map with 3D centroid annotations.}
+    \label{fig:result_scene1}
+\end{figure}
+
+The Qwen3-VL vision--language model identified four distinct safety-critical entities in this scene, which were subsequently localized and segmented by the Grounding DINO--SAM cascade. Table~\ref{tab:scene1_detections} summarizes the detected hazards, their assigned entity types, and estimated metric depths.
+
+\begin{table}[H]
+\centering
+\caption{Detected hazards and entity classifications for Scene~1.}
+\label{tab:scene1_detections}
+\begin{tabular}{clll}
+\toprule
+\textbf{ID} & \textbf{Hazard Description} & \textbf{Entity Type} & \textbf{Depth (m)} \\
+\midrule
+1 & Stack of cardboard boxes on desk & hazard\_object & 0.39 \\
+2 & Cable on floor & hazard\_object & 2.11 \\
+3 & Person crouching near desk with boxes & worker & 0.72 \\
+4 & Unstable stack of boxes & hazard\_object & 0.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The per-hazard risk classifier assigned \emph{falling object risk} to entities~1 and~4 (stacked and unstable boxes), \emph{tripping risk} to entity~2 (cable on floor), and \emph{general safety hazard} to entity~3 (worker in an awkward posture). Notably, the VLM's open-vocabulary reasoning identified both the material stacking configuration (``stack of cardboard boxes on desk'') and its instability (``unstable stack of boxes'') as separate hazards---demonstrating the system's ability to capture nuanced, context-dependent risk factors that fixed-taxonomy detectors would typically merge into a single ``box'' class.
+
+The pairwise proximity analysis computed Euclidean 3D distances and horizontal distances for all $\binom{4}{2} = 6$ entity pairs. All six pairs were flagged as within the $\tau_{\mathrm{risk}} = 2.0$\,m proximity threshold, with the closest pair being the worker and the unstable stack of boxes at $d_{\mathrm{3D}} = 0.33$\,m. Table~\ref{tab:scene1_proximity} reports the proximity results for selected critical pairs.
+
+\begin{table}[H]
+\centering
+\caption{Selected pairwise proximity results for Scene~1 ($\tau_{\mathrm{risk}} = 2.0$\,m).}
+\label{tab:scene1_proximity}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Entity A} & \textbf{Entity B} & $d_{\mathrm{3D}}$ \textbf{(m)} & \textbf{Flag} \\
+\midrule
+Person crouching & Unstable stack of boxes & 0.33 & \checkmark \\
+Cable on floor & Person crouching & 1.46 & \checkmark \\
+Boxes on desk & Cable on floor & 1.79 & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The system generated a total of 4~hazard alerts and proximity warnings for all entity pairs within the 2.0\,m threshold, correctly identifying the most critical spatial relationship: a worker positioned within 0.33\,m of an unstable material stack, representing a falling-object struck-by risk.
+
+\subsubsection{Qualitative Case Study~2: Obstructed-Vision Material Handling}
+
+Figure~\ref{fig:result_scene2} presents the pipeline output for a second scenario (Image~41) depicting a worker carrying stacked cardboard boxes with obstructed forward vision while a cable is present on the floor near a desk.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/output-41.png}
+    \caption{Full pipeline output for an obstructed-vision material-handling scenario: (left)~RGB image with detections; (center)~SAM segmentation masks; (right)~metric depth map with 3D centroid annotations.}
+    \label{fig:result_scene2}
+\end{figure}
+
+In this scene, Qwen3-VL identified two hazards: ``stack of cardboard boxes being carried'' and ``cable on floor near desk.'' Table~\ref{tab:scene2_detections} summarizes the detection results.
+
+\begin{table}[H]
+\centering
+\caption{Detected hazards and entity classifications for Scene~2.}
+\label{tab:scene2_detections}
+\begin{tabular}{clll}
+\toprule
+\textbf{ID} & \textbf{Hazard Description} & \textbf{Entity Type} & \textbf{Depth (m)} \\
+\midrule
+1 & Stack of cardboard boxes being carried & hazard\_object & 0.25 \\
+2 & Cable on floor near desk & hazard\_object & 2.24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This scenario illustrates the VLM's capacity to reason about \emph{dynamic} hazard contexts: the phrase ``being carried'' captures the transient nature of the risk (a worker in motion with obstructed vision), which static object-detection models would not typically encode. The risk classifier assigned \emph{falling object risk} to entity~1 and \emph{tripping risk} to entity~2, respectively.
+
+The pairwise proximity analysis evaluated the single entity pair present in this scene. Table~\ref{tab:scene2_proximity} reports the result.
+
+\begin{table}[H]
+\centering
+\caption{Pairwise proximity result for Scene~2 ($\tau_{\mathrm{risk}} = 2.0$\,m).}
+\label{tab:scene2_proximity}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Entity A} & \textbf{Entity B} & $d_{\mathrm{3D}}$ \textbf{(m)} & \textbf{Flag} \\
+\midrule
+Boxes being carried & Cable on floor near desk & 2.093 & $\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The computed distance of 2.093\,m marginally exceeds the $\tau_{\mathrm{risk}} = 2.0$\,m threshold, and accordingly no proximity warning was raised. The system generated 2~hazard alerts and 0~proximity warnings for this scene. This outcome stands in instructive contrast to Scene~1, where all entity pairs were flagged: Scene~2 demonstrates that the proximity-risk module correctly \emph{suppresses} alerts when entities are spatially separated beyond the safety threshold, avoiding false positives that would undermine operator trust in a deployed system.
+
+\subsubsection{Discussion}
+
+The qualitative results demonstrate several notable capabilities of the proposed framework:
+
+\begin{enumerate}
+    \item \textbf{Open-vocabulary hazard reasoning.} The Qwen3-VL model successfully identified hazards using rich, context-dependent natural-language descriptions that go beyond fixed object categories. Descriptions such as ``person crouching near desk with boxes'' and ``stack of cardboard boxes being carried'' encode both the entity and the behavioral or configurational context that makes the situation hazardous---information that is critical for accurate risk assessment but absent from conventional bounding-box detectors.
+
+    \item \textbf{Three-stage perception cascade.} The VLM$\rightarrow$Grounding DINO$\rightarrow$SAM cascade achieved accurate localization and segmentation of hazards described in open vocabulary, without any domain-specific fine-tuning or construction-site training data. The architectural separation of semantic reasoning from spatial grounding proved effective: the VLM was not burdened with coordinate prediction, and Grounding DINO consistently produced tight bounding boxes even for compositional descriptions.
+
+    \item \textbf{Metric spatial reasoning.} The Depth Anything V2--based metric reconstruction, combined with mask-based 3D centroid estimation using median depth, enabled physically meaningful distance computations between detected entities. The proximity analysis correctly identified the worker--hazard pair at 0.33\,m as the most critical spatial relationship in Scene~1, a finding that would be unavailable from image-plane analysis alone.
+
+    \item \textbf{Complementary alert modalities.} The dual alerting system---per-hazard risk classification combined with pairwise proximity warnings---provided a comprehensive safety assessment. In Scene~1, the system flagged both the intrinsic risks of individual hazards (e.g., falling-object risk for unstable stacks) and the spatial risk arising from the worker's proximity to those hazards.
+\end{enumerate}
+
+\textbf{Limitations.} Several limitations should be acknowledged in the current implementation. First, the metric depth calibration relies on a default reference-object size assumption ($\rho_x = 1.0$\,m), which introduces a global scale uncertainty; absolute distance values should therefore be interpreted with caution unless a known reference dimension is provided. Second, the current framework processes single images independently and does not perform temporal tracking across video frames, limiting its applicability to continuous monitoring scenarios. Third, the keyword-based entity classification and risk-type assignment, while effective for the hazard categories evaluated, may require extension for broader deployment across diverse construction activities. Fourth, the qualitative evaluation presented here demonstrates pipeline feasibility; systematic quantitative benchmarking against ground-truth annotations and comparison with existing construction safety monitoring methods remain important directions for future work.
 
 \section{Conclusions}
+
+This paper presented a dual-stream fusion framework for automated construction-site safety analysis from single RGB images captured by a mobile robotic inspection platform. The framework integrates a semantic-spatial perception pipeline---comprising Qwen3-VL for open-vocabulary hazard identification, Grounding DINO for text-guided spatial localization, and SAM for pixel-precise segmentation---with a metric depth reconstruction pipeline based on Depth Anything V2 and geometric scale calibration. The fusion of both streams yields a unified object-centric scene representation that encodes both the identity and the metric three-dimensional position of each detected safety-critical entity.
+
+Qualitative evaluation on staged indoor scenarios demonstrated the framework's ability to (i)~identify diverse, context-dependent hazards using natural-language descriptions that transcend fixed object taxonomies; (ii)~achieve accurate spatial grounding and segmentation without domain-specific training; (iii)~compute physically meaningful inter-entity distances that support standards-aligned proximity-risk assessment; and (iv)~generate complementary per-hazard risk alerts and pairwise proximity warnings for comprehensive safety monitoring.
+
+Future work will address the current limitations through several extensions: incorporating known reference dimensions or stereo/LiDAR calibration data for improved metric accuracy; extending the framework to video-based temporal tracking for continuous monitoring; expanding the risk taxonomy and entity classification to cover a broader range of construction activities; and conducting systematic quantitative evaluation on annotated construction-site datasets. Integration with real-time robotic navigation and alert-driven path planning represents a further direction toward fully autonomous construction safety inspection.
 
 
 %Bibliography

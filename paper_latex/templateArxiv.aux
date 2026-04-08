@@ -9,45 +9,73 @@
 \citation{radford2021learning}
 \citation{kirillov2023segment,ravi2024sam2}
 \citation{ranftl2022towards,yang2024depth}
+\citation{bai2025qwen3vl}
+\citation{liu2024grounding}
+\citation{kirillov2023segment}
+\citation{yang2024depthv2}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Literature Review}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{1}{section.3}\protected@file@percent }
+\newlabel{sec:methodology}{{3}{1}{Methodology}{section.3}{}}
 \citation{fang2020behaviour,zhu2022intelligent}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Literature Review}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{2}{section.3}\protected@file@percent }
-\newlabel{sec:methodology}{{3}{2}{Methodology}{section.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two parallel streams: (left) semantic-spatial perception via VLM and SAM3, and (right) metric depth reconstruction via monocular depth estimation and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene graph, which supports downstream safety analytics.}}{2}{figure.caption.1}\protected@file@percent }
+\citation{bai2025qwen3vl}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two streams: (left) semantic-spatial perception via a three-stage pipeline of Qwen3-VL, Grounding DINO, and SAM; (right) metric depth reconstruction via Depth Anything V2 and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene representation that supports downstream proximity analytics and hazard alerting.}}{2}{figure.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:workflow}{{1}{2}{Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two parallel streams: (left) semantic-spatial perception via VLM and SAM3, and (right) metric depth reconstruction via monocular depth estimation and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene graph, which supports downstream safety analytics}{figure.caption.1}{}}
-\citation{kirillov2023segment,ravi2024sam2}
-\citation{ranftl2022towards,yang2024depth}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Semantic-Spatial Perception Pipeline}{3}{subsection.3.1}\protected@file@percent }
-\newlabel{subsec:semantic-stream}{{3.1}{3}{Semantic-Spatial Perception Pipeline}{subsection.3.1}{}}
+\newlabel{fig:workflow}{{1}{2}{Overview of the proposed dual-stream fusion framework for construction safety analysis. A construction-site image is processed through two streams: (left) semantic-spatial perception via a three-stage pipeline of Qwen3-VL, Grounding DINO, and SAM; (right) metric depth reconstruction via Depth Anything V2 and geometric scale calibration. The fusion stage integrates both streams to produce a unified object-centric scene representation that supports downstream proximity analytics and hazard alerting}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Semantic-Spatial Perception Pipeline}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{subsec:semantic-stream}{{3.1}{2}{Semantic-Spatial Perception Pipeline}{subsection.3.1}{}}
+\citation{liu2024grounding}
+\citation{kirillov2023segment}
+\citation{fang2020behaviour}
+\citation{yang2024depthv2}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Metric Depth Reconstruction Pipeline}{3}{subsection.3.2}\protected@file@percent }
 \newlabel{subsec:depth-stream}{{3.2}{3}{Metric Depth Reconstruction Pipeline}{subsection.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Fusion Stage: Unified Object-Centric Scene Representation}{3}{subsection.3.3}\protected@file@percent }
-\newlabel{subsec:fusion}{{3.3}{3}{Fusion Stage: Unified Object-Centric Scene Representation}{subsection.3.3}{}}
 \citation{fang2020behaviour,zhu2022intelligent}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Fusion Stage: Unified Object-Centric Scene Representation}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{subsec:fusion}{{3.3}{4}{Fusion Stage: Unified Object-Centric Scene Representation}{subsection.3.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Downstream Safety Analytics}{4}{subsection.3.4}\protected@file@percent }
 \newlabel{subsec:downstream}{{3.4}{4}{Downstream Safety Analytics}{subsection.3.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Case Study}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experiment Overview(Muzamil)}{4}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.1}Proximity-Risk Assessment}{4}{subsubsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.4.2}Entity Classification and Per-Hazard Risk Alerting}{4}{subsubsection.3.4.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces TurboPi robotic platform used for real-time visual data collection during safety inspection experiments.}}{5}{figure.caption.2}\protected@file@percent }
 \newlabel{fig:turbopi_views}{{2}{5}{TurboPi robotic platform used for real-time visual data collection during safety inspection experiments}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Case Study}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experiment Overview(Muzamil)}{5}{subsection.4.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Turbo Pi Robot Car}{5}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Experimental Environment}{5}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Scenario Design}{5}{subsection.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Representative safety scenarios designed for robotic inspection experiments. The staged scenes simulate common workplace hazards including unsafe working posture, trip hazards, movement obstruction, electrical exposure, and caught-in conditions.}}{6}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:scenarios}{{3}{6}{Representative safety scenarios designed for robotic inspection experiments. The staged scenes simulate common workplace hazards including unsafe working posture, trip hazards, movement obstruction, electrical exposure, and caught-in conditions}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Experimental Environment}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Scenario Design}{6}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Results and Discussion}{7}{subsection.4.5}\protected@file@percent }
+\newlabel{subsec:results}{{4.5}{7}{Results and Discussion}{subsection.4.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.1}Qualitative Case Study~1: Multi-Hazard Office Scenario}{7}{subsubsection.4.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Full pipeline output for a multi-hazard scenario: (left)~RGB image with bounding boxes and SAM mask overlays; (center)~isolated segmentation masks; (right)~calibrated metric depth map with 3D centroid annotations.}}{7}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:result_scene1}{{4}{7}{Full pipeline output for a multi-hazard scenario: (left)~RGB image with bounding boxes and SAM mask overlays; (center)~isolated segmentation masks; (right)~calibrated metric depth map with 3D centroid annotations}{figure.caption.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Detected hazards and entity classifications for Scene~1.}}{7}{table.caption.5}\protected@file@percent }
+\newlabel{tab:scene1_detections}{{1}{7}{Detected hazards and entity classifications for Scene~1}{table.caption.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Selected pairwise proximity results for Scene~1 ($\tau _{\mathrm  {risk}} = 2.0$\,m).}}{8}{table.caption.6}\protected@file@percent }
+\newlabel{tab:scene1_proximity}{{2}{8}{Selected pairwise proximity results for Scene~1 ($\tau _{\mathrm {risk}} = 2.0$\,m)}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.2}Qualitative Case Study~2: Obstructed-Vision Material Handling}{8}{subsubsection.4.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Full pipeline output for an obstructed-vision material-handling scenario: (left)~RGB image with detections; (center)~SAM segmentation masks; (right)~metric depth map with 3D centroid annotations.}}{8}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:result_scene2}{{5}{8}{Full pipeline output for an obstructed-vision material-handling scenario: (left)~RGB image with detections; (center)~SAM segmentation masks; (right)~metric depth map with 3D centroid annotations}{figure.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Detected hazards and entity classifications for Scene~2.}}{8}{table.caption.8}\protected@file@percent }
+\newlabel{tab:scene2_detections}{{3}{8}{Detected hazards and entity classifications for Scene~2}{table.caption.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Pairwise proximity result for Scene~2 ($\tau _{\mathrm  {risk}} = 2.0$\,m).}}{9}{table.caption.9}\protected@file@percent }
+\newlabel{tab:scene2_proximity}{{4}{9}{Pairwise proximity result for Scene~2 ($\tau _{\mathrm {risk}} = 2.0$\,m)}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.3}Discussion}{9}{subsubsection.4.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{9}{section.5}\protected@file@percent }
 \bibstyle{unsrtnat}
 \bibdata{references}
 \bibcite{BLS2023cfi}{{1}{2023}{{Bureau of Labor Statistics}}{{}}}
 \bibcite{teizer2015personnel}{{2}{2015}{{Teizer et~al.}}{{Teizer, Cheng, and Fang}}}
 \bibcite{fang2020behaviour}{{3}{2020}{{Fang et~al.}}{{Fang, Luo, Love, and Ding}}}
 \bibcite{zhu2022intelligent}{{4}{2022}{{Zhu et~al.}}{{Zhu, Chen, and Masoud}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Representative safety scenarios designed for robotic inspection experiments. The staged scenes simulate common workplace hazards including unsafe working posture, trip hazards, movement obstruction, electrical exposure, and caught-in conditions.}}{6}{figure.caption.3}\protected@file@percent }
-\newlabel{fig:scenarios}{{3}{6}{Representative safety scenarios designed for robotic inspection experiments. The staged scenes simulate common workplace hazards including unsafe working posture, trip hazards, movement obstruction, electrical exposure, and caught-in conditions}{figure.caption.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Results (Sree)}{6}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Conclusions}{6}{section.5}\protected@file@percent }
 \bibcite{radford2021learning}{{5}{2021}{{Radford et~al.}}{{Radford, Kim, Hallacy, Ramesh, Goh, Agarwal, Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever}}}
 \bibcite{kirillov2023segment}{{6}{2023}{{Kirillov et~al.}}{{Kirillov, Mintun, Ravi, Mao, Rolland, Gustafson, Xiao, Whitehead, Berg, Lo, Doll{\'a}r, and Girshick}}}
 \bibcite{ravi2024sam2}{{7}{2024}{{Ravi et~al.}}{{Ravi, Gabeur, Hu, Hu, Ryali, Ma, Li, Alwala, Radle, Rolland, Gustafson, Mintun, Pan, Alwala, Whitehead, Berg, Lo, Girshick, Doll{\'a}r, and Feichtenhofer}}}
 \bibcite{ranftl2022towards}{{8}{2022}{{Ranftl et~al.}}{{Ranftl, Lasinger, Hirschmuller, and Koltun}}}
-\bibcite{yang2024depth}{{9}{2024}{{Yang et~al.}}{{Yang, Kang, Huang, Zhao, Xu, Feng, and Zhao}}}
-\gdef \@abspage@last{7}
+\bibcite{yang2024depth}{{9}{2024{}}{{Yang et~al.}}{{Yang, Kang, Huang, Zhao, Xu, Feng, and Zhao}}}
+\bibcite{bai2025qwen3vl}{{10}{2025}{{Bai et~al.}}{{Bai, Chen, Liu, Wang, Ge, Song, Dang, Wang, Wang, Tang, et~al.}}}
+\bibcite{liu2024grounding}{{11}{2024}{{Liu et~al.}}{{Liu, Zeng, Ren, Li, Zhang, Yang, Li, Yang, Su, Zhu, and Zhang}}}
+\bibcite{yang2024depthv2}{{12}{2024{}}{{Yang et~al.}}{{Yang, Kang, Huang, Zhao, Xu, Feng, and Zhao}}}
+\gdef \@abspage@last{10}

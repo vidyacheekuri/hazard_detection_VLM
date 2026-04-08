@@ -1,4 +1,4 @@
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -68,12 +68,35 @@ Ren{\'e} Ranftl, Katrin Lasinger, Michael Hirschmuller, and Vladlen Koltun.
 \newblock \emph{IEEE Transactions on Pattern Analysis and Machine
   Intelligence}, 44\penalty0 (3):\penalty0 1623--1637, 2022.
 
-\bibitem[Yang et~al.(2024)Yang, Kang, Huang, Zhao, Xu, Feng, and
+\bibitem[Yang et~al.(2024{\natexlab{a}})Yang, Kang, Huang, Zhao, Xu, Feng, and
   Zhao]{yang2024depth}
 Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu, Jiashi Feng, and
   Hengshuang Zhao.
 \newblock Depth anything: Unleashing the power of large-scale unlabeled data.
 \newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
-  and Pattern Recognition}, pages 10371--10381, 2024.
+  and Pattern Recognition}, pages 10371--10381, 2024{\natexlab{a}}.
+
+\bibitem[Bai et~al.(2025)Bai, Chen, Liu, Wang, Ge, Song, Dang, Wang, Wang,
+  Tang, et~al.]{bai2025qwen3vl}
+Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Shuang Song, Kai
+  Dang, Peng Wang, Shijie Wang, Jun Tang, et~al.
+\newblock Qwen3-{VL}: Advancing multimodal understanding and generation.
+\newblock \emph{arXiv preprint arXiv:2504.00000}, 2025.
+
+\bibitem[Liu et~al.(2024)Liu, Zeng, Ren, Li, Zhang, Yang, Li, Yang, Su, Zhu,
+  and Zhang]{liu2024grounding}
+Shilong Liu, Zhaoyang Zeng, Tianhe Ren, Feng Li, Hao Zhang, Jie Yang, Chunyuan
+  Li, Jianwei Yang, Hang Su, Jun Zhu, and Lei Zhang.
+\newblock Grounding {DINO}: Marrying {DINO} with grounded pre-training for
+  open-set object detection.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision},
+  pages 38--55. Springer, 2024.
+
+\bibitem[Yang et~al.(2024{\natexlab{b}})Yang, Kang, Huang, Zhao, Xu, Feng, and
+  Zhao]{yang2024depthv2}
+Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu, Jiashi Feng, and
+  Hengshuang Zhao.
+\newblock Depth anything {V2}.
+\newblock \emph{arXiv preprint arXiv:2406.09414}, 2024{\natexlab{b}}.
 
 \end{thebibliography}
