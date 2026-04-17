@@ -4,3 +4,13 @@
 *.log
 *.out
 *.pdf
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+missfont.log
